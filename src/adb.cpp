@@ -9,25 +9,17 @@ std::expected<std::string, std::string> runAdbCommand(
   process.start("adb", arguments);
 
   if (!process.waitForStarted()) {
-    QString q_error = process.errorString();
-    std::string error = q_error.toStdString();
-
-    return std::unexpected(error);
+    return std::unexpected("Failed to terminate process" +
+                           process.errorString().toStdString());
   }
 
   if (!process.waitForFinished(TIME_LIMIT)) {
     process.kill();
     process.waitForFinished();
 
-    QString q_error = "Time limit exceeded \n" + process.errorString();
-    std::string error = q_error.toStdString();
-
-    return std::unexpected(error);
+    return std::unexpected("Time limit exceeded \n" +
+                           process.errorString().toStdString());
   }
 
-
-  QString q_process_result = process.readAllStandardOutput();
-  std::string process_result = q_process_result.toStdString();
-
-  return process_result;
+  return process.readAllStandardOutput().toStdString();
 }
